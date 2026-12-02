@@ -78,34 +78,6 @@ export default function DrawingCanvas({setCanvasRef, onChange, onStroke}: Canvas
         });
     };
 
-    const handleUpload = async (e: CanvasPath) => {
-
-        const payload = {
-        title: 'Learning React',
-        body: 'How to make a POST request.',
-        userId: 1,
-        };
-
-        try {
-            const response = await fetch('https://nlplatexparser.pythonanywhere.com/api/drawing', {
-                method: 'POST',
-                headers: {
-                'Content-Type': 'application/json', // Signals you are sending JSON
-                },
-                body: JSON.stringify(payload), // Convert JS object to a string
-            });
-
-            if (!response.ok) {
-                throw new Error(`HTTP error! Status: ${response.status}`);
-            }
-
-            const data = await response.json(); // Parse response
-            setLatex(data.LaTeX);
-        } catch (error) {
-            alert(`Error: ${(error as Error).message}`);
-        }
-    }
-
     return (
         <div className="canvas-outer hide-scrollbar" id='canvas-outer'>
             <ReactSketchCanvas
@@ -117,7 +89,7 @@ export default function DrawingCanvas({setCanvasRef, onChange, onStroke}: Canvas
                 eraserWidth={20}
                 canvasColor="transparent"
                 style={{ border: "none" }}
-                    onChange={onChange}
+                onChange={onChange}
                 onStroke={onStroke}
             />
         </div>
