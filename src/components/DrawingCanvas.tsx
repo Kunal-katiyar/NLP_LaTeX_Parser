@@ -102,28 +102,24 @@ export default function DrawingCanvas({setCanvasRef, setLatex}: CanvasProps) {
             const data = await response.json(); // Parse response
             setLatex(data.LaTeX);
         } catch (error) {
-            alert(`Error: ${error.message}`);
+            alert(`Error: ${(error as Error).message}`);
         }
     }
 
     return (
-        <>
-            <div className="canvas-outer hide-scrollbar" id='canvas-outer'>
-                <ReactSketchCanvas
-                    ref={canvasRef}
-                    width="100%"
-                    height="100%"
-                    strokeWidth={4}
-                    strokeColor={strokeColor}
-                    eraserWidth={20}
-                    canvasColor="transparent"
-                    style={{ border: "none" }}
-                    onStroke={handleUpload}
-                />
-                
-            </div>
-            
-        </>
+        <div className="canvas-outer hide-scrollbar" id='canvas-outer'>
+            <ReactSketchCanvas
+                ref={canvasRef}
+                width="100%"
+                height="100%"
+                strokeWidth={4}
+                strokeColor={strokeColor}
+                eraserWidth={20}
+                canvasColor="transparent"
+                style={{ border: "none" }}
+                onStroke={handleUpload}
+            />
+        </div>
     )
 }
 
