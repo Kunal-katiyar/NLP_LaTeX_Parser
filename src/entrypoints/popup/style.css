@@ -333,8 +333,8 @@ span.katex .katex-html {
 }
 
 .latex-wrapper {
+  position: relative;
   transition: all 0.3s ease-in-out;
-  
 }
 
 .latex-wrapper:hover {
@@ -344,15 +344,17 @@ span.katex .katex-html {
 .latex-tooltip {
   visibility: hidden;
   opacity: 0;
-  width: 160px;
+  width: max-content;
+  max-width: 180px;
   background-color: #333;
   color: #fff;
   text-align: center;
   border-radius: 6px;
-  padding: 6px 0;
+  padding: 4px 8px;
   position: absolute;
   z-index: 1;
-  font-size: 14px;
+  font-size: 12px;
+  white-space: nowrap;
   
   bottom: 125%; 
   left: 50%;

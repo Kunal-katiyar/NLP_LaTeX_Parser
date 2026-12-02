@@ -6,12 +6,12 @@ import dragIcon from "@/assets/drag-icon.png"
 import minimizeIcon from "@/assets/minimize-icon.png"
 import inkPenUrl from "@/assets/ink-pen.svg?url"
 import eraserUrl from "@/assets/eraser-icon-32.png?url"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { storage } from "wxt/utils/storage"
 import { canvasBasePositionKey, popupStorageKey } from "@@/global.vars"
 import type { Coords } from "@@/formatting/types"
 import { arrangeInCircle, resetInnerPositions } from "@/helpers/helper.functions";
-import type { ReactSketchCanvasRef } from "react-sketch-canvas";
+import type { CanvasPath, ReactSketchCanvasRef } from "react-sketch-canvas";
 import LaTeXDisplay from "./LaTeXDisplay";
 
 const defaultCoords: Coords = {
@@ -24,6 +24,27 @@ const defaultSize = {
     height: 320,
 }
 
+const demoLatexStages = [
+    "",
+    "\\sum",
+    "\\sum^{n}",
+    "\\sum_{i}^{n}",
+    "\\sum_{i=}^{n}",
+    "\\sum_{i=1}^{n}",
+    "\\sum_{i=1}^{n} x",
+    "\\sum_{i=1}^{n} x_i",
+];
+
+function getDemoStageForStrokeCount(strokeCount: number): number {
+    if (strokeCount >= 11) return 7;
+    if (strokeCount >= 9) return 6;
+    if (strokeCount >= 7) return 5;
+    if (strokeCount >= 6) return 4;
+    if (strokeCount >= 4) return 3;
+    if (strokeCount >= 2) return 2;
+    return strokeCount === 1 ? 1 : 0;
+}
+
 export default function DrawingBase({ popupStatus }: Readonly<{ popupStatus: boolean }>) {
     const dragControls = useDragControls()
     const [toggledCanvas, setToggledCanvas] = useState<boolean>(true);
@@ -31,6 +52,80 @@ export default function DrawingBase({ popupStatus }: Readonly<{ popupStatus: boo
     const [size, setSize] = useState(defaultSize);
     const [canvasRef, setCanvasRef] = useState<ReactSketchCanvasRef | null>(null);
     const [latex, setLatex] = useState("");
+    const demoStage = useRef(0);
+    const completedStrokeCount = useRef(0);
+    const pendingHistoryStrokeCount = useRef<number | null>(null);
+    const pendingLatex = useRef<string[]>([]);
+    const resultTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const queueLatexResult = (result: string) => {
+        pendingLatex.current.push(result);
+        if (resultTimer.current !== null) return;
+
+        const showNextResult = () => {
+            resultTimer.current = setTimeout(() => {
+                resultTimer.current = null;
+                const nextResult = pendingLatex.current.shift();
+                if (nextResult !== undefined) setLatex(nextResult);
+                if (pendingLatex.current.length > 0) showNextResult();
+            }, 1200);
+        };
+
+        showNextResult();
+    };
+
+    const updateDemoStage = (strokeCount: number) => {
+        const nextStage = getDemoStageForStrokeCount(strokeCount);
+        if (nextStage === demoStage.current) return;
+
+        if (nextStage < demoStage.current) {
+            if (resultTimer.current !== null) clearTimeout(resultTimer.current);
+            resultTimer.current = null;
+            pendingLatex.current = [];
+            queueLatexResult(demoLatexStages[nextStage] ?? "");
+        } else {
+            for (let stage = demoStage.current + 1; stage <= nextStage; stage += 1) {
+                const result = demoLatexStages[stage];
+                if (result !== undefined) queueLatexResult(result);
+            }
+        }
+
+        demoStage.current = nextStage;
+    };
+
+    const handleCompletedStroke = (_path: CanvasPath, _isEraser: boolean) => {
+        completedStrokeCount.current += 1;
+        updateDemoStage(completedStrokeCount.current);
+    };
+
+    const handleCanvasChange = (paths: CanvasPath[]) => {
+        if (pendingHistoryStrokeCount.current !== paths.length) return;
+
+        pendingHistoryStrokeCount.current = null;
+        completedStrokeCount.current = paths.length;
+        updateDemoStage(paths.length);
+    };
+
+    const handleUndo = () => {
+        pendingHistoryStrokeCount.current = Math.max(0, completedStrokeCount.current - 1);
+        canvasRef?.undo();
+    };
+
+    const handleRedo = () => {
+        pendingHistoryStrokeCount.current = completedStrokeCount.current + 1;
+        canvasRef?.redo();
+    };
+
+    const handleClearCanvas = () => {
+        pendingHistoryStrokeCount.current = null;
+        canvasRef?.resetCanvas();
+        completedStrokeCount.current = 0;
+        if (resultTimer.current !== null) clearTimeout(resultTimer.current);
+        resultTimer.current = null;
+        pendingLatex.current = [];
+        demoStage.current = 0;
+        queueLatexResult("");
+    };
 
     const setCanvasCursor = (cursor: string) => {
         const canvas = document.getElementById("latex-parser-root")?.shadowRoot?.getElementById("canvas-outer");
@@ -88,6 +183,10 @@ export default function DrawingBase({ popupStatus }: Readonly<{ popupStatus: boo
         else setToggledCanvas(false);
     }, [popupStatus])
 
+    useEffect(() => () => {
+        if (resultTimer.current !== null) clearTimeout(resultTimer.current);
+    }, []);
+
     const startResize = (event: React.PointerEvent<HTMLDivElement>) => {
         event.preventDefault();
         event.stopPropagation();
@@ -132,16 +231,20 @@ export default function DrawingBase({ popupStatus }: Readonly<{ popupStatus: boo
                         <img src={dragIcon} id="drag-icon" alt="Drag Canvas" draggable={false} 
                         onPointerDown={(event) => { dragControls.start(event); } } className="icon grabbable drag-icon"/>
                         <div className="inner-buttons">
-                            <button className="inner-btn" id="redo-action-btn" onClick={() => canvasRef?.redo()}><Redo /></button>
-                            <button className="inner-btn" id="clear-canvas-btn" onClick={() => canvasRef?.resetCanvas()}><Trash /></button>
+                            <button className="inner-btn" id="redo-action-btn" onClick={handleRedo}><Redo /></button>
+                            <button className="inner-btn" id="clear-canvas-btn" onClick={handleClearCanvas}><Trash /></button>
                             <button className="inner-btn" id="shrink-canvas-btn" onClick={async () => handleShrinkCanvas()}><Shrink /></button>
-                            <button className="inner-btn" id="undo-action-btn" onClick={() => canvasRef?.undo()}><Undo /></button>
+                            <button className="inner-btn" id="undo-action-btn" onClick={handleUndo}><Undo /></button>
                             <button className="inner-btn" id="pen-mode-btn" onClick={() => { canvasRef?.eraseMode(false); enablePenCursor(); }}><Pen /></button>
                             <button className="inner-btn" id="eraser-mode-btn" onClick={() => { canvasRef?.eraseMode(true); enableEraserCursor(); }}><Eraser /></button>
                         </div>
                     </div>
                     <div className="canvas-scroll-area">
-                        <DrawingCanvas setCanvasRef={setCanvasRef} setLatex={setLatex} />
+                        <DrawingCanvas
+                            setCanvasRef={setCanvasRef}
+                            onChange={handleCanvasChange}
+                            onStroke={handleCompletedStroke}
+                        />
                     </div>
                     <div className="resize-handle" onPointerDown={startResize} />
                     <LaTeXDisplay content={latex}/>

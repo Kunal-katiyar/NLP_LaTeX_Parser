@@ -2,15 +2,15 @@ import { useState, useEffect, useRef } from 'react';
 import type { ReactSketchCanvasRef, CanvasPath } from "react-sketch-canvas";
 import { ReactSketchCanvas } from "react-sketch-canvas";
 import '../entrypoints/popup/style.css';
-import type { DrawingCanvasProps } from '@@/formatting/types';
 import { strokeColorKey } from "@@/global.vars"
 
 interface CanvasProps {
   setCanvasRef: (ref: ReactSketchCanvasRef | null) => void; 
-  setLatex: React.Dispatch<React.SetStateAction<string>>;
+  onChange: (paths: CanvasPath[]) => void;
+  onStroke: (path: CanvasPath, isEraser: boolean) => void;
 }
 
-export default function DrawingCanvas({setCanvasRef, setLatex}: CanvasProps) {
+export default function DrawingCanvas({setCanvasRef, onChange, onStroke}: CanvasProps) {
     
     const canvasRef = useRef<ReactSketchCanvasRef | null>(null);
     const [strokeColor, setStrokeColor] = useState("#FFFFFF");
@@ -117,7 +117,8 @@ export default function DrawingCanvas({setCanvasRef, setLatex}: CanvasProps) {
                 eraserWidth={20}
                 canvasColor="transparent"
                 style={{ border: "none" }}
-                onStroke={handleUpload}
+                    onChange={onChange}
+                onStroke={onStroke}
             />
         </div>
     )
