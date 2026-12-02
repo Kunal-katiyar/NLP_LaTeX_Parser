@@ -3,9 +3,9 @@
 /* uncomment for popup box styles */
  
 #root {
-  max-width: 1280px;
   margin: 0 auto;
   text-align: center;
+  min-width: fit-content;
 
   display: flex;
   flex-direction: column;
@@ -21,7 +21,23 @@
 
   color-scheme: light dark;
   color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  --canvas-button-bg: #334155;
+  --canvas-button-hover-bg: #475569;
+  --canvas-button-fg: #f8fafc;
+  --canvas-button-border: rgba(255, 255, 255, 0.22);
+  --canvas-danger-bg: #991b1b;
+  --canvas-danger-hover-bg: #dc2626;
+  --canvas-danger-fg: #fff1f2;
+  --canvas-neutral-bg: #475569;
+  --canvas-neutral-hover-bg: #64748b;
+  --canvas-neutral-fg: #f8fafc;
+  --canvas-pen-bg: #1d4ed8;
+  --canvas-pen-hover-bg: #2563eb;
+  --canvas-pen-fg: #eff6ff;
+  --canvas-eraser-bg: #b45309;
+  --canvas-eraser-hover-bg: #d97706;
+  --canvas-eraser-fg: #fffbeb;
+  /* background-color: #242424; */
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -33,6 +49,10 @@
 
 :root { 
   --options-container-scale: 4.5; /* works fine, no overflow */
+}
+
+.settings-outer {
+  transform: rotate(-90deg);
 }
 
 a {
@@ -121,9 +141,10 @@ button:focus-visible {
   padding: 0;
   box-sizing: border-box;
   line-height: 0;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid var(--canvas-button-border);
   border-radius: 9999px;
-  background-color: #0f766e;
+  background-color: var(--canvas-button-bg);
+  color: var(--canvas-button-fg);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
   transform: translate(-50%, -50%);
   transition: top 200ms ease-out, left 200ms ease-out, background-color 200ms ease, opacity 200ms ease-in;
@@ -165,39 +186,43 @@ button:focus-visible {
 }
 
 .inner-btn:hover {
-  background-color: #14b8a6;
+  background-color: var(--canvas-button-hover-bg);
 }
 
 #clear-canvas-btn {
-  background-color: #b91c1c;
+  background-color: var(--canvas-danger-bg);
+  color: var(--canvas-danger-fg);
 }
 
 #clear-canvas-btn:hover {
-  background-color: #ef4444;
+  background-color: var(--canvas-danger-hover-bg);
 }
 
 #shrink-canvas-btn {
-  background-color: #475569;
+  background-color: var(--canvas-neutral-bg);
+  color: var(--canvas-neutral-fg);
 }
 
 #shrink-canvas-btn:hover {
-  background-color: #64748b;
+  background-color: var(--canvas-neutral-hover-bg);
 }
 
 #pen-mode-btn {
-  background-color: #1d4ed8;
+  background-color: var(--canvas-pen-bg);
+  color: var(--canvas-pen-fg);
 }
 
 #pen-mode-btn:hover {
-  background-color: #3b82f6;
+  background-color: var(--canvas-pen-hover-bg);
 }
 
 #eraser-mode-btn {
-  background-color: #b45309;
+  background-color: var(--canvas-eraser-bg);
+  color: var(--canvas-eraser-fg);
 }
 
 #eraser-mode-btn:hover {
-  background-color: #d97706;
+  background-color: var(--canvas-eraser-hover-bg);
 }
 
 .main-button > img {
@@ -356,6 +381,22 @@ span.katex .katex-html {
   :root {
     color: #213547;
     background-color: #ffffff;
+    --canvas-button-bg: #e0f2fe;
+    --canvas-button-hover-bg: #bae6fd;
+    --canvas-button-fg: #0c4a6e;
+    --canvas-button-border: rgba(15, 23, 42, 0.16);
+    --canvas-danger-bg: #fee2e2;
+    --canvas-danger-hover-bg: #fecaca;
+    --canvas-danger-fg: #991b1b;
+    --canvas-neutral-bg: #e2e8f0;
+    --canvas-neutral-hover-bg: #cbd5e1;
+    --canvas-neutral-fg: #334155;
+    --canvas-pen-bg: #dbeafe;
+    --canvas-pen-hover-bg: #bfdbfe;
+    --canvas-pen-fg: #1d4ed8;
+    --canvas-eraser-bg: #ffedd5;
+    --canvas-eraser-hover-bg: #fed7aa;
+    --canvas-eraser-fg: #9a3412;
   }
   a:hover {
     color: #747bff;

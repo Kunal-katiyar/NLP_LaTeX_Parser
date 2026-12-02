@@ -132,12 +132,12 @@ export default function DrawingBase({ popupStatus }: Readonly<{ popupStatus: boo
                         <img src={dragIcon} id="drag-icon" alt="Drag Canvas" draggable={false} 
                         onPointerDown={(event) => { dragControls.start(event); } } className="icon grabbable drag-icon"/>
                         <div className="inner-buttons">
-                            <button className="inner-btn" id="redo-action-btn" onClick={() => canvasRef?.redo()}><Redo color="#ffffff"/></button>
-                            <button className="inner-btn" id="clear-canvas-btn" onClick={() => canvasRef?.resetCanvas()}><Trash color="#ffffff"/></button>
-                            <button className="inner-btn" id="shrink-canvas-btn" onClick={async () => handleShrinkCanvas()}><Shrink color="#ffffff"/></button>
-                            <button className="inner-btn" id="undo-action-btn" onClick={() => canvasRef?.undo()}><Undo color="#ffffff"/></button>
-                            <button className="inner-btn" id="pen-mode-btn" onClick={() => { canvasRef?.eraseMode(false); enablePenCursor(); }}><Pen color="#ffffff"/></button>
-                            <button className="inner-btn" id="eraser-mode-btn" onClick={() => { canvasRef?.eraseMode(true); enableEraserCursor(); }}><Eraser color="#ffffff"/></button>
+                            <button className="inner-btn" id="redo-action-btn" onClick={() => canvasRef?.redo()}><Redo /></button>
+                            <button className="inner-btn" id="clear-canvas-btn" onClick={() => canvasRef?.resetCanvas()}><Trash /></button>
+                            <button className="inner-btn" id="shrink-canvas-btn" onClick={async () => handleShrinkCanvas()}><Shrink /></button>
+                            <button className="inner-btn" id="undo-action-btn" onClick={() => canvasRef?.undo()}><Undo /></button>
+                            <button className="inner-btn" id="pen-mode-btn" onClick={() => { canvasRef?.eraseMode(false); enablePenCursor(); }}><Pen /></button>
+                            <button className="inner-btn" id="eraser-mode-btn" onClick={() => { canvasRef?.eraseMode(true); enableEraserCursor(); }}><Eraser /></button>
                         </div>
                     </div>
                     <div className="canvas-scroll-area">

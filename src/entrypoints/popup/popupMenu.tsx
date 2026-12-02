@@ -4,7 +4,7 @@ import './style.css';
 import { useEffect, useState } from "react"
 import { popupStorageKey, strokeColorKey } from "@@/global.vars"
 import { storage } from "wxt/utils/storage"
-import { Eye, EyeOff, RotateCcw, PaintbrushVertical } from 'lucide-react';
+import { Eye, EyeOff, RotateCcw, PaintbrushVertical, Sigma } from 'lucide-react';
 
 function AppMenu() {
     const [isOpen, setIsOpen] = useState(false)
